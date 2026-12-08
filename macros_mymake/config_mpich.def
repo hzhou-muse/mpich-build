@@ -585,13 +585,18 @@ subcode: patch_mpichinfo_h
     $confs{CONFIGURE_ARGS_CLEAN}= $opts{config_args}
     $confs{MPICH_RELEASE_DATE} = "unreleased development copy"
     $confs{DEVICE} = $opts{device}
-    $confs{CC} = $ENV{CC}
-    $confs{CXX} = $ENV{CXX}
-    $confs{F77} = $ENV{F77}
-    $confs{FC} = $ENV{FC}
-    $confs{CFLAGS} = ""
+    $confs{MPICH_COMPILER_CC} = $opts{CC}
+    $if !$opts{disable_cxx}
+        $confs{MPICH_COMPILER_CXX} = $opts{CXX}
+    $if !$opts{disable_fortran}
+        $confs{MPICH_COMPILER_F77} = $opts{FC}
+        $confs{MPICH_COMPILER_FC} = $opts{FC}
     $confs{MPICH_CUSTOM_STRING}=""
-    $confs{MPICH_ABIVERSION} = "0:0:0"
+    &call open_r, maint/version.m4
+        $if /libmpi_so_version_m4.*\[([\d:]*)\]/
+            $confs{ABIVERSION} = "MPICH ABI $1"
+        $elif /libmpi_abi_so_version_m4.*\[([\d:]*)\]/
+            $confs{ABI_ABIVERSION} = "MPI ABI $1"
     $confs{MPICH_YAKSA_INFO} = "seq" # FIXME
     autoconf_file("src/include/mpichinfo.h", \%confs)
 
