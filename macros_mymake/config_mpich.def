@@ -597,7 +597,13 @@ subcode: patch_mpichinfo_h
             $confs{ABIVERSION} = "MPICH ABI $1"
         $elif /libmpi_abi_so_version_m4.*\[([\d:]*)\]/
             $confs{ABI_ABIVERSION} = "MPI ABI $1"
-    $confs{MPICH_YAKSA_INFO} = "seq" # FIXME
+    # the yaksa module writes its backends to localdefs, as yaksa's configure
+    $confs{MPICH_YAKSA_INFO} = "seq"
+    my $yaksa_localdefs = "$opts{moddir}/yaksa/localdefs"
+    $if -f $yaksa_localdefs
+        &call open_r, $yaksa_localdefs
+            $if /^MPICH_YAKSA_INFO="(.*)"/
+                $confs{MPICH_YAKSA_INFO} = $1
     autoconf_file("src/include/mpichinfo.h", \%confs)
 
 subcode: patch_mpicxx_h
